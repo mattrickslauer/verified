@@ -91,6 +91,19 @@ describe("storage: clips/{uid}/{momentId}/{sha256}.{ext}", () => {
     await assertFails(put(bob(), `clips/alice/m1/${SHA}.mp4`));
     await assertFails(bob().ref(`clips/alice/m1/${SHA}.mp4`).delete());
   });
+  it("v4.15: a playback copy is readable by whoever can read the clip, and written by nobody", async () => {
+    await seed(`playback/alice/m1/${SHA}.mp4`);
+    await seed(`playback/alice/m3/${SHA}.mp4`);
+    await moment("m1", { ownerUid: "alice", status: "sealed" });
+    await moment("m3", { ownerUid: "alice", status: "submitted" });
+    for (const s of [alice(), bob(), anon()]) await assertSucceeds(s.ref(`playback/alice/m1/${SHA}.mp4`).getMetadata());
+    await assertSucceeds(alice().ref(`playback/alice/m3/${SHA}.mp4`).getMetadata());
+    await assertFails(bob().ref(`playback/alice/m3/${SHA}.mp4`).getMetadata());
+    await assertFails(anon().ref(`playback/alice/m3/${SHA}.mp4`).getMetadata());
+    await assertFails(put(alice(), `playback/alice/m1/${"b".repeat(64)}.mp4`));
+    await assertFails(alice().ref(`playback/alice/m1/${SHA}.mp4`).delete());
+    await assertFails(bob().ref(`playback/alice/m1`).listAll());
+  });
   it("clips are create-only: no overwrite, delete or list", async () => {
     await seed(`clips/alice/m1/${SHA}.mp4`);
     await assertFails(put(alice(), `clips/alice/m1/${SHA}.mp4`));

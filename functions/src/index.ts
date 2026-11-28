@@ -454,6 +454,11 @@ export const onMomentDeleted = onDocumentDeleted("moments/{momentId}", async (ev
       .bucket()
       .deleteFiles({ prefix: `clips/${before.ownerUid}/${momentId}/` })
       .catch((e) => logger.warn("clip cleanup failed", { momentId, error: String(e) }));
+    // v4.15: and the playback copies derived from them.
+    await getStorage()
+      .bucket()
+      .deleteFiles({ prefix: `playback/${before.ownerUid}/${momentId}/` })
+      .catch((e) => logger.warn("playback cleanup failed", { momentId, error: String(e) }));
   }
   logger.info("moment deleted by owner", { momentId, ownerUid: before?.ownerUid });
 });

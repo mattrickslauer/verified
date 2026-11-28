@@ -13,6 +13,12 @@ import { FIXTURES } from "../firebase";
 
 const urls = new Map<string, Promise<string>>();
 
+/** `clips/{uid}/{momentId}/{sha256}.mov` -> `playback/{uid}/{momentId}/{sha256}.mp4`; null for other clips. */
+export function playbackPathOf(path: string): string | null {
+  const m = /^clips\/([^/]+\/[^/]+\/[0-9a-f]{64})\.mov$/.exec(path);
+  return m ? `playback/${m[1]}.mp4` : null;
+}
+
 /** Download URL for a clip path, cached for the session; a failure is forgotten so a later call retries. */
 export function clipUrl(path: string): Promise<string> {
   // Fixture builds have no Storage: VITE_FIXTURE_CLIP (a dev-only URL) stands in for every clip.
@@ -20,7 +26,11 @@ export function clipUrl(path: string): Promise<string> {
   let p = urls.get(path);
   if (!p) {
     try {
-      p = getDownloadURL(ref(bucket(), path));
+      // v4.15: a .mov clip may be iPhone HEVC, which many browsers play as sound only. The server keeps an H.264 MP4
+      // playback copy beside such clips; play that when it exists, else the clip itself.
+      const copy = playbackPathOf(path);
+      const b = bucket();
+      p = copy ? getDownloadURL(ref(b, copy)).catch(() => getDownloadURL(ref(b, path))) : getDownloadURL(ref(b, path));
     } catch (e) {
       return Promise.reject(e); // no Firebase app (fixtures): keep the photo, don't cache
     }

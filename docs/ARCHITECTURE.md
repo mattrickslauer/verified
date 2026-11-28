@@ -890,6 +890,24 @@ Longer: `videoMetadata.fps` = 360 frames / total seconds (0.1 to 1 fps), low med
 timeout 90 s + 0.1 s per second of footage (<= 300 s). Audio is always heard in full. The reviewer prompt says a low
 frame rate is deliberate, not a cut or loop.
 
+### v4.15 Playback copies (web)
+
+A chained clip is evidence and is never changed: the chain commits to its SHA-256. Clips recorded by iPhone builds
+before v4.14 are HEVC `.mov`, which several browsers play as sound only (Chrome on Linux: `videoWidth` 0).
+
+- The server keeps a derived copy for players at `playback/{uid}/{momentId}/{sha256}.mp4`: H.264 (yuv420p) + AAC,
+  fast start, longest side at most 1280 px, rotation applied to the pixels, time unchanged
+  (`functions/src/playback.ts`). Only clips whose video codec is not h264/vp8/vp9/av1 get one.
+- Storage rules: `playback/**` is readable by exactly who can read the clip (owner, or anyone once the Moment is
+  sealed/rejected) and writable by nobody (Admin SDK only).
+- Web: for a `.mov` clip the player asks for the playback copy first and falls back to the clip. If a browser still
+  decodes no picture, the feed keeps the photo and the evidence room says so; it never shows a black video.
+- The seal, the video review and the ladder read the original clip only. A playback copy is never evidence.
+- Existing clips: `node functions/scripts/backfill-playback.mjs` (needs ffmpeg). New iPhone clips are H.264 since
+  v4.14, so they need no copy. Converting on upload for older app builds needs an ffmpeg binary in Cloud Functions
+  (not added yet).
+- Owner delete removes `playback/{uid}/{momentId}/` with the clips.
+
 ## Repo layout
 
 ```

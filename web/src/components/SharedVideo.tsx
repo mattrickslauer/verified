@@ -93,7 +93,10 @@ export function FeedVideo({ clip, active, warm = false, muted, rotate = 0 }: { c
       preload="auto"
       disablePictureInPicture
       aria-hidden="true"
-      onPlaying={() => setShown(true)}
+      // Some browsers play only the sound of a clip whose picture they cannot decode (iPhone HEVC on Linux Chrome):
+      // the video is then 0 x 0 and would cover the photo with black, so the photo stays until a picture exists.
+      onPlaying={(e) => e.currentTarget.videoWidth > 0 && setShown(true)}
+      onTimeUpdate={(e) => !shown && e.currentTarget.videoWidth > 0 && setShown(true)}
     />
   );
   // Turned clips play inside a size container that takes the photo's place, so the turned video still fits (contain).
@@ -144,6 +147,15 @@ export function ClipPlayer({ clip, rotate = 0 }: { clip: RoomClip; rotate?: numb
   );
 }
 
+/** Shown over the stage when the browser plays a clip's sound but cannot decode its picture. */
+function NoPicture() {
+  return (
+    <p className="clip-nopic small">
+      This browser can't show this clip's picture (iPhone HEVC video). The sound still plays. It shows in Safari and in most Chrome installs on Mac and Windows.
+    </p>
+  );
+}
+
 const mmss = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
 
 /**
@@ -161,8 +173,10 @@ function OrientedPlayer({ url, turn }: { url: string; turn: Rot }) {
   const [muted, setMuted] = useState(false);
   const [t, setT] = useState(0);
   const [dur, setDur] = useState(0);
+  const [noPicture, setNoPicture] = useState(false); // the browser decodes the sound but not the picture
   const quarter = turn === 90 || turn === 270;
   const onMeta = (v: HTMLVideoElement) => {
+    setNoPicture(!v.videoWidth);
     if (v.videoWidth && v.videoHeight) setAspect(quarter ? v.videoHeight / v.videoWidth : v.videoWidth / v.videoHeight);
     setDur(v.duration);
     v.play().catch(() => {}); // opened by a tap: start playing (a browser may still want another tap)
@@ -180,6 +194,7 @@ function OrientedPlayer({ url, turn }: { url: string; turn: Rot }) {
     return (
       <div className="clip-stage" style={{ aspectRatio: String(a), width }}>
         <video ref={el} src={url} controls playsInline preload="metadata" onLoadedMetadata={(e) => onMeta(e.currentTarget)} />
+        {noPicture && <NoPicture />}
       </div>
     );
   return (
@@ -199,7 +214,8 @@ function OrientedPlayer({ url, turn }: { url: string; turn: Rot }) {
           onLoadedMetadata={(e) => onMeta(e.currentTarget)}
           onDurationChange={(e) => setDur(e.currentTarget.duration)}
         />
-        {!playing && (
+        {noPicture && <NoPicture />}
+        {!playing && !noPicture && (
           <span className="clip-big-play" aria-hidden="true">
             <Glyph name="play" />
           </span>

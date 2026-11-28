@@ -372,6 +372,17 @@
   overflow: hidden;
   background: #000;
 }
+.clip-nopic {
+  position: absolute;
+  inset: 0 0 48px;
+  margin: 0;
+  padding: 20px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #e6ebe8;
+  pointer-events: none;
+}
 .clip-stage > video {
   display: block;
   width: 100%;

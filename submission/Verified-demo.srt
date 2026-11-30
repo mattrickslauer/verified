@@ -1,0 +1,340 @@
+1
+00:00:04,500 --> 00:00:07,320
+Hi, I'm Mattricks Lauer and I built Verified.
+
+2
+00:00:07,320 --> 00:00:08,920
+A photo used to be proof.
+
+3
+00:00:08,920 --> 00:00:11,560
+Today, anyone can generate one in seconds or
+
+4
+00:00:11,560 --> 00:00:13,120
+just photograph a screen.
+
+5
+00:00:13,240 --> 00:00:15,480
+So everything that runs on pics or it
+
+6
+00:00:15,480 --> 00:00:16,460
+didn't happen,
+
+7
+00:00:16,740 --> 00:00:18,980
+sporting events, fishing derbies,
+
+8
+00:00:18,980 --> 00:00:21,560
+sponsored events now can run on trust.
+
+9
+00:00:21,740 --> 00:00:23,880
+So I didn't build a better photo checker.
+
+10
+00:00:23,880 --> 00:00:25,920
+I built an intent and evidence factory that
+
+11
+00:00:25,920 --> 00:00:27,060
+runs on your phone.
+
+12
+00:00:27,100 --> 00:00:28,460
+You tell it what you're about to do
+
+13
+00:00:28,460 --> 00:00:30,760
+and it records the proof and builds it
+
+14
+00:00:30,760 --> 00:00:31,940
+while you do it.
+
+15
+00:00:31,940 --> 00:00:32,960
+It starts with intent.
+
+16
+00:00:32,960 --> 00:00:33,800
+I just say it.
+
+17
+00:00:33,800 --> 00:00:35,520
+Twenty push-ups at the top of the hill.
+
+18
+00:00:35,600 --> 00:00:37,900
+An on-device model interviews me right on the
+
+19
+00:00:37,900 --> 00:00:39,380
+phone, no signal needed.
+
+20
+00:00:39,380 --> 00:00:41,140
+It breaks my words into claims that can
+
+21
+00:00:41,140 --> 00:00:41,900
+be checked.
+
+22
+00:00:41,900 --> 00:00:43,160
+A place, an action,
+
+23
+00:00:43,160 --> 00:00:43,880
+a count.
+
+24
+00:00:43,920 --> 00:00:44,880
+And for each claim,
+
+25
+00:00:44,880 --> 00:00:46,100
+it writes an evidence plan.
+
+26
+00:00:46,100 --> 00:00:48,120
+The minimum a fair skeptic would need.
+
+27
+00:00:48,120 --> 00:00:48,760
+Here,
+
+28
+00:00:49,040 --> 00:00:52,100
+one continuous video of all twenty push-ups.
+
+29
+00:00:52,160 --> 00:00:54,220
+And a GPS track on top of that
+
+30
+00:00:54,220 --> 00:00:54,840
+hill.
+
+31
+00:00:55,000 --> 00:00:56,520
+Then the factory runs.
+
+32
+00:00:56,820 --> 00:00:58,480
+The phone This one records GPS,
+
+33
+00:00:58,480 --> 00:01:00,820
+motion, and video, and every 5 seconds it
+
+34
+00:01:00,820 --> 00:01:02,460
+seals that into a chunk.
+
+35
+00:01:02,740 --> 00:01:04,760
+Chained to the last one with SHA-256.
+
+36
+00:01:05,140 --> 00:01:06,300
+Change one byte later,
+
+37
+00:01:06,300 --> 00:01:07,820
+and the chain breaks.
+
+38
+00:01:07,820 --> 00:01:10,220
+Here's the design decision I care most about.
+
+39
+00:01:10,220 --> 00:01:12,460
+The on-device model checks every shot in under
+
+40
+00:01:12,460 --> 00:01:14,540
+a second, and the image never leaves the
+
+41
+00:01:14,540 --> 00:01:15,040
+phone.
+
+42
+00:01:15,040 --> 00:01:17,100
+But it has exactly one power.
+
+43
+00:01:17,100 --> 00:01:18,680
+It can say retake,
+
+44
+00:01:18,680 --> 00:01:20,600
+but it can never say verified.
+
+45
+00:01:20,780 --> 00:01:22,060
+The small model coaches,
+
+46
+00:01:22,060 --> 00:01:23,360
+it never judges.
+
+47
+00:01:23,480 --> 00:01:26,100
+While I record, a live AI witness asks
+
+48
+00:01:26,100 --> 00:01:27,640
+for whatever is still missing.
+
+49
+00:01:28,200 --> 00:01:28,820
+Like,
+
+50
+00:01:28,980 --> 00:01:29,940
+show me behind you,
+
+51
+00:01:29,940 --> 00:01:32,620
+and the answer goes into the chain too.
+
+52
+00:01:32,740 --> 00:01:33,580
+No signal?
+
+53
+00:01:33,840 --> 00:01:35,300
+It all waits on your phone and syncs
+
+54
+00:01:35,300 --> 00:01:36,120
+later.
+
+55
+00:01:36,900 --> 00:01:38,860
+Then the cloud takes over.
+
+56
+00:01:39,060 --> 00:01:40,860
+Gemini watches the whole video,
+
+57
+00:01:40,860 --> 00:01:42,820
+claim by claim, and a judge,
+
+58
+00:01:42,820 --> 00:01:44,860
+a skeptic, and a scorer read the frames.
+
+59
+00:01:44,860 --> 00:01:46,600
+But AI only proposes.
+
+60
+00:01:46,860 --> 00:01:48,880
+A Cloud Function rechecks the chain,
+
+61
+00:01:48,880 --> 00:01:50,620
+and timing, and the physics,
+
+62
+00:01:50,840 --> 00:01:53,840
+and only that code can write the seal.
+
+63
+00:01:54,400 --> 00:01:55,160
+And a fake?
+
+64
+00:01:55,700 --> 00:01:57,200
+Here's an AI-generated fish,
+
+65
+00:01:57,200 --> 00:01:58,460
+filmed off my laptop.
+
+66
+00:01:58,460 --> 00:01:59,880
+The skeptic spots the screen,
+
+67
+00:01:59,880 --> 00:02:01,020
+and it's rejected.
+
+68
+00:02:01,140 --> 00:02:02,680
+Faking one frame is easy.
+
+69
+00:02:02,680 --> 00:02:04,500
+Faking a whole session is hard.
+
+70
+00:02:04,500 --> 00:02:05,560
+And it's one app.
+
+71
+00:02:05,560 --> 00:02:08,220
+Three platforms, iPhone, Android,
+
+72
+00:02:08,220 --> 00:02:09,480
+and Chrome, slash web,
+
+73
+00:02:09,480 --> 00:02:13,160
+all through one Firebase AI Logic hybrid SDK.
+
+74
+00:02:13,240 --> 00:02:15,580
+On device when the phone has a model,
+
+75
+00:02:15,580 --> 00:02:16,800
+cloud when it doesn't.
+
+76
+00:02:16,800 --> 00:02:19,720
+And every answer shows you which one ran.
+
+77
+00:02:20,160 --> 00:02:21,160
+Proof is free.
+
+78
+00:02:21,300 --> 00:02:22,280
+When the stakes are high,
+
+79
+00:02:22,280 --> 00:02:23,880
+you can buy extra checks.
+
+80
+00:02:24,480 --> 00:02:25,620
+But paying buys scrutiny,
+
+81
+00:02:25,620 --> 00:02:27,560
+never a score.
+
+82
+00:02:27,720 --> 00:02:28,880
+This is Verified.
+
+83
+00:02:28,880 --> 00:02:29,620
+Say it.
+
+84
+00:02:29,620 --> 00:02:30,320
+Do it.
+
+85
+00:02:30,320 --> 00:02:31,340
+Prove it.
+

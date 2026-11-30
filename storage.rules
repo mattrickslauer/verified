@@ -23,6 +23,12 @@ service firebase.storage {
       allow get: if (request.auth != null && request.auth.uid == uid) || publicMomentOf(uid, momentId);
       allow list, update, delete: if false;
     }
+    // v4.15 playback copies: an H.264 MP4 the server derives from a clip browsers cannot show (iPhone HEVC). Written
+    // only by the Admin SDK; readable by exactly who can read the clip. Never evidence: the chain commits to the clip.
+    match /playback/{uid}/{momentId}/{file} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || publicMomentOf(uid, momentId);
+      allow list, write: if false;
+    }
     match /{path=**} {
       allow read, write: if false;
     }

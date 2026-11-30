@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node scripts/copy-shared.mjs && tsc -p tsconfig.json",
     "build:watch": "tsc -p tsconfig.json --watch",
-    "test": "vitest run test/seal.test.ts test/contract.test.ts test/v3.test.ts test/ladder.test.ts test/v4.test.ts test/share.test.ts test/purchases.test.ts",
+    "test": "vitest run test/seal.test.ts test/contract.test.ts test/v3.test.ts test/ladder.test.ts test/v4.test.ts test/share.test.ts test/purchases.test.ts test/playback.test.ts",
     "test:rules": "vitest run --no-file-parallelism test/rules.test.ts test/storage.rules.test.ts",
     "seed": "node scripts/seed.mjs"
   },

@@ -330,7 +330,7 @@ Design history: [witness + ladder spec](docs/superpowers/specs/2026-11-25-witnes
 
 This is a **new project**, and everything in this repository was written during the submission period (11–30 Nov
 2026). The repository was created on 18 Nov for an earlier idea for this hackathon (a gaze-aware reader, dropped
-after a prototype; its branch is kept as an archive). Verified's first commit is 24 Nov. Disclosed pre-existing
+after a prototype; its history is kept in the closed [PR #1](https://github.com/mattrickslauer/verified/pull/1)). Verified's first commit is 24 Nov. Disclosed pre-existing
 work:
 
 - **Design patterns, not code**, from my earlier Google hackathon entry *Warrant*: "AI proposes, deterministic

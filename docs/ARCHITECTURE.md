@@ -350,6 +350,9 @@ rationale: "Standard bar", factors: [], model: null }`, so v2-era Moments behave
 
 Runs only while a Moment is recording, entirely on the client. Pacing: first request ≥ 30 s after start; one open
 request at a time; ≥ 60 s between requests; ≤ 6 per Moment; show only when `ask != ""` and `gain ≥ 0.1`.
+**Quiet while evidence is captured** (a clip records, or a shot/clip is being saved or checked): no drafting, no
+new request (a draft that lands mid-capture is dropped, never chained), no speech or notification for one, and
+starting a capture cuts off speech. A request that was already open stays on screen, silently.
 1. Draft with `witnessDraft` (**PREFER_ON_DEVICE**): `{{intention}}` (JSON), `{{session}}` (elapsed s, distance m,
    frame labels so far, GPS/motion presence), `{{asked}}` (previous asks + outcomes) → `{ ask, kind, why, gain }`.
 2. Online: optionally refine with `witnessRefine` (**ONLY_IN_CLOUD**, + up to 3 latest frames, `{{draft}}`),

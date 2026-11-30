@@ -263,6 +263,7 @@ final class RecorderModel {
   func proofShot() {
     guard phase == .recording, !shooting else { return }
     shooting = true
+    VoiceIO.shared.stopSpeaking()
     coach = Coach(kind: .checking, text: LiveCoach.onDeviceAvailable ? "Checking on-device…" : "Checking…")
     // A shot taken after the witness's "Show" answers that request; the coach checks it against the ask.
     // The camera is always live here, so a shot while a "show" request is open answers it even without tapping Show.
@@ -337,6 +338,7 @@ final class RecorderModel {
     guard phase == .recording, !cameraBusy, let id = momentId else { return }
     let t = nowMs()
     clipStartedAt = t  // also blocks double taps while the camera starts
+    VoiceIO.shared.stopSpeaking()  // the witness never talks over evidence: its voice would be in the clip
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(VideoClip.fileName(momentId: id, startedAt: t))
     // v4.14: the plan sets how long a clip may run (a 30-minute meditation records whole) and so how it is encoded.
     // Never below the 5 minutes phones always allowed (web keeps its 60 s default).
@@ -476,10 +478,11 @@ final class RecorderModel {
 
   // MARK: - Witness (v3.4)
 
-  /// Called every chunk tick: drafts the next ask when the pacing allows it.
+  /// Called every chunk tick: drafts the next ask when the pacing allows it, never while evidence is captured
+  /// (a clip records, or a shot/clip is being saved or checked).
   private func considerWitness() {
     let now = nowMs()
-    guard phase == .recording, witness.due(now: now) else { return }
+    guard phase == .recording, !cameraBusy, witness.due(now: now) else { return }
     // v4.10: the witness sees the plan and what is still missing, and asks for unmet requirements first.
     let ctx = WitnessAgent.Context(
       intention: intentionData(startedAt: startedAt), elapsedS: Int((now - startedAt) / 1000), distanceM: distanceM,
@@ -489,7 +492,8 @@ final class RecorderModel {
         ["id": $0.id, "claimId": $0.claimId, "evidence": $0.evidence.rawValue, "ask": $0.ask] as [String: Any]
       }, requirementIds: Set(plan?.requirements.map(\.id) ?? []))
     witness.draft(ctx) { [weak self] ask, kind, by, rid in
-      guard let self, self.phase == .recording else { return nil }
+      // A capture may have started while the models were thinking: drop the ask before it is chained or spoken.
+      guard let self, self.phase == .recording, !self.cameraBusy else { return nil }
       let t = max(nowMs(), self.chunkT0)
       let wid = self.witness.nextWid
       self.buffer.events.append(WitnessEvents.witness(t: t, wid: wid, ask: ask, kind: kind, by: by, rid: rid))

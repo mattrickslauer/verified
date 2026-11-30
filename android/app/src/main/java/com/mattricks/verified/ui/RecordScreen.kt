@@ -181,6 +181,9 @@ private fun LiveView(ui: RecUi, vm: RecordViewModel) {
     var clipSaved by remember { mutableStateOf(false) }
     val recording = cam.recordingSince != null
     DisposableEffect(Unit) { onDispose { cam.stopVideo() } }
+    // The witness never talks over evidence: its voice would be in the clip.
+    val capturing = recording || shooting
+    DisposableEffect(capturing) { vm.setCapturing(capturing); onDispose { vm.setCapturing(false) } }
 
     LiveHud(
         ui, mode, recordingSince = cam.recordingSince, shooting = shooting, mapBig = mapBig,

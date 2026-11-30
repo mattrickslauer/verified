@@ -6,7 +6,7 @@
 import { intentionForPrompt, witnessDraft, witnessRefine, type WitnessAsk } from "./ai";
 import { configured, FIXTURES } from "./firebase";
 import type { Session } from "./recorder";
-import { speak } from "./voice";
+import { speak, stopSpeaking } from "./voice";
 import { askedText, canAsk, sessionText, validRid, worthAsking } from "./witness";
 import { unmetRequirements } from "./v4";
 
@@ -25,6 +25,7 @@ export class WitnessAgent {
   private stopped = false;
   /** Earliest next model call: after a quiet draft or a failure the witness backs off instead of re-asking the model every tick. */
   private nextTryAt = 0;
+  private capturing = false;
   voice = true;
   /** Last reason the witness stayed quiet, for the record screen. */
   status: "idle" | "thinking" | "unavailable" = "idle";
@@ -49,6 +50,12 @@ export class WitnessAgent {
     this.timer = null;
   }
 
+  /** A clip is recording or a shot is being saved/checked: no new asks, and whatever is being said stops. */
+  setCapturing(on: boolean) {
+    this.capturing = on;
+    if (on) stopSpeaking();
+  }
+
   private set(s: WitnessAgent["status"]) {
     this.status = s;
     this.onStatus(s);
@@ -56,6 +63,7 @@ export class WitnessAgent {
 
   async tick() {
     const s = this.session;
+    if (this.capturing) return;
     if (this.demo) return this.demoTick();
     if (this.busy || this.stopped || Date.now() < this.nextTryAt || !canAsk(Date.now(), s.startedAt, s.witness)) return;
     this.busy = true;
@@ -77,8 +85,9 @@ export class WitnessAgent {
           /* 4 s budget or offline: keep the on-device draft */
         }
       }
-      if (this.stopped || !worthAsking(a) || !canAsk(Date.now(), s.startedAt, s.witness)) {
-        this.nextTryAt = Date.now() + QUIET_BACKOFF_MS; // nothing worth asking yet: look again a little later
+      // A capture may have started while the models were thinking: drop the ask before it is chained or spoken.
+      if (this.stopped || this.capturing || !worthAsking(a) || !canAsk(Date.now(), s.startedAt, s.witness)) {
+        this.nextTryAt = Date.now() + QUIET_BACKOFF_MS; // nothing to ask now: look again a little later
         return this.set("idle");
       }
       const req = s.witnessAsk(a.ask, a.kind, a.why, a.mode, validRid(a.requirementId, s.plan));

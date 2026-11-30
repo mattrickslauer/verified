@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { doc, onSnapshot } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { claimAndVerify, markClaimPrompted } from "../claim";
@@ -240,6 +240,9 @@ function Live({ session, onDone }: { session: Session; onDone: () => void }) {
   const short = s.elapsedMs < 20_000;
   const clipMs = clipAt != null ? Math.min(capMs, Math.max(0, Date.now() - clipAt)) : 0;
   const recording = clipAt != null;
+  // The witness never talks over evidence: its voice would be in the clip. Layout effect: silent before the next paint.
+  const capturing = recording || shooting;
+  useLayoutEffect(() => agent.setCapturing(capturing), [agent, capturing]);
   const clipButton = clipSupported() && (
     <button
       className={`shutter shutter-clip ${mode === "video" ? "shutter-main" : "shutter-side"} ${recording ? "on" : ""}`}

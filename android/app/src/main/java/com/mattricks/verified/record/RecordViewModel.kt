@@ -129,6 +129,8 @@ class RecordViewModel(app: Application) : AndroidViewModel(app) {
     private var jobs = ArrayList<Job>()
 
     // witness (v3.4)
+    /** The record screen's camera is busy: a clip records, or a shot/clip is being saved. */
+    @Volatile private var cameraCapturing = false
     private var witnessN = 0
     private var lastWitnessAt = 0L
     private var witnessAnswered = 0
@@ -290,9 +292,17 @@ class RecordViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---------- witness agent (v3.4) ----------
 
+    /** From the record screen. The witness stays quiet during a capture; whatever it is saying stops. */
+    fun setCapturing(on: Boolean) {
+        cameraCapturing = on
+        if (on) Voice.stopSpeaking()
+    }
+
+    private fun capturing() = cameraCapturing || _ui.value.checking
+
     /**
      * Pacing: first request ≥ 30 s after start, one open at a time, ≥ 60 s between requests, ≤ 6 per Moment,
-     * shown only when ask != "" and gain ≥ 0.1. Draft `witnessDraft` PREFER_ON_DEVICE; online, `witnessRefine`
+     * shown only when ask != "" and gain ≥ 0.1, never while evidence is captured. Draft `witnessDraft` PREFER_ON_DEVICE; online, `witnessRefine`
      * ONLY_IN_CLOUD with the latest frames (4 s budget, else the draft stands).
      */
     private suspend fun witnessLoop() {
@@ -300,7 +310,7 @@ class RecordViewModel(app: Application) : AndroidViewModel(app) {
             delay(5_000)
             val s = _ui.value
             val now = System.currentTimeMillis()
-            if (s.checking || !WitnessPacing.canAsk(now, s.startedAt, lastWitnessAt, witnessN, open = s.witness != null)) continue
+            if (!WitnessPacing.canAsk(now, s.startedAt, lastWitnessAt, witnessN, open = s.witness != null, capturing = capturing())) continue
             lastWitnessAt = now // also paces retries after a failed draft
             val vars = mapOf(
                 "intention" to JSONObject(s.structured?.toMap(s.startedAt) ?: mapOf("text" to s.intention, "category" to s.category)).toString(),
@@ -326,6 +336,8 @@ class RecordViewModel(app: Application) : AndroidViewModel(app) {
             }
             val ask = j.optString("ask").trim().take(90)
             val gain = j.optDouble("gain", 0.0).let { if (it.isNaN()) 0.0 else it }
+            // A capture may have started while the models were thinking: drop the ask before it is chained or spoken.
+            if (capturing()) continue
             if (!WitnessPacing.worthShowing(ask, gain) || _ui.value.phase != RecUi.Phase.Recording || _ui.value.witness != null) continue
             witnessN++
             val rid = j.optString("requirementId").trim().takeIf { r -> s.plan?.requirements?.any { it.id == r } == true }
@@ -342,7 +354,7 @@ class RecordViewModel(app: Application) : AndroidViewModel(app) {
             witnessLog += JSONObject().put("wid", req.wid).put("ask", req.ask).put("kind", req.kind).put("outcome", "open").put("requirementId", rid ?: "")
             _ui.update { it.copy(witness = req, witnessArmed = false, witnessAsked = witnessN) }
             WitnessNotifier.notifyIfBackground(getApplication(), req.ask, req.why)
-            Voice.speak(req.ask)
+            if (!capturing()) Voice.speak(req.ask) // may have started while waiting for the lock
         }
     }
 

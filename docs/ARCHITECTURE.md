@@ -840,7 +840,8 @@ The clips uploaded at submit (v4.4) are evidence anyone can watch: whoever can r
 **Storage rules.** `clips/{uid}/{momentId}/{file}` `get` (download URL / metadata) is allowed to the owner (as v4.9)
 **or to anyone, guests too,** when `moments/{momentId}` exists with `ownerUid == uid` and `status in ["sealed",
 "rejected"]` (the same condition that makes the Moment public; cross-service `firestore.get`). Still no list, update
-or delete; create unchanged.
+or delete; create unchanged. In production the lookup needs `roles/firebaserules.firestoreServiceAgent` on the Storage
+service agent ([`infra/setup.md`](../infra/setup.md) step 7); the emulator does not check this.
 
 **Feed field (Function-only, written at seal).** `feed.video` gains
 ```

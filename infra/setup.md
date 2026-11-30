@@ -35,6 +35,15 @@ steps at all, against the Emulator Suite.
      until all three clients send tokens.
 7. **Deploy** — `npx firebase-tools@15 login`, then `npm run deploy` (rules + indexes + functions + hosting).
    Hosting serves `web/dist` (build the web app first: `npm --prefix web run build`).
+   - **Let Storage rules read Firestore** (needed for guests to play public clips). `storage.rules` checks
+     `moments/{id}` with `firestore.get`, so the Storage service agent needs one role. The emulator does not need it,
+     and owners pass an earlier rule clause, so without it only *other* viewers fail (403, "Video unavailable"):
+     ```bash
+     gcloud projects add-iam-policy-binding <project-id> --condition=None \
+       --member="serviceAccount:service-<project-number>@gcp-sa-firebasestorage.iam.gserviceaccount.com" \
+       --role=roles/firebaserules.firestoreServiceAgent
+     ```
+     Allow a few minutes, then check it **signed out** (a private window): open a Moment and play its video.
 8. **Seed production** (optional, after Blaze + deploy) — `gcloud auth application-default login`, then
    `npm run seed:prod`. It writes the 4 demo Moments with the Admin SDK; the deployed function seals them.
 
